@@ -1,0 +1,2 @@
+class MetGallery < ApplicationRecord
+end

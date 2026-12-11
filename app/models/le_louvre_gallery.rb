@@ -1,0 +1,2 @@
+class LeLouvreGallery < ApplicationRecord
+end

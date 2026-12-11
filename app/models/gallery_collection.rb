@@ -1,0 +1,2 @@
+class GalleryCollection < ApplicationRecord
+end

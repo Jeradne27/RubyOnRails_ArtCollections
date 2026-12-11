@@ -1,0 +1,2 @@
+class OldenzeelGallery < ApplicationRecord
+end

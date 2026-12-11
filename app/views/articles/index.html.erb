@@ -1,0 +1,190 @@
+<%
+    fields = [
+        [:title, "Title"],
+        [:artist, "Artist"],
+        [:year_created, "Year"],
+        [:location_created, "Location created"],
+        [:medium, "Medium"],
+        [:last_known_collection, "Last known collection"]
+    ]
+%>
+
+<style>
+    .gallery {
+        max-width: 950px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+        color: #292522;
+        font-family: system-ui, sans-serif;
+    }
+
+    .gallery-header { text-align: center; margin-bottom: 1.5rem; }
+    .gallery-header label { display: block; margin-bottom: .4rem; }
+
+    .gallery-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem; 
+    }
+
+    .gallery-box {
+        padding: 1rem;
+        border: 1px solid #cfc5b8;
+        border-radius: 8px;
+        background: #faf7f1;
+        overflow-wrap: anywhere;
+    }
+
+    .gallery-box h2 { margin-top: 0; }
+    .gallery-box img { display: block; max-width: 100%; height: auto; }
+    .gallery details {margin-top: 1rem; }
+    .gallery summary { cursor: pointer; font-weight: bold;}
+
+    .gallery input, .gallery select, .gallery textarea {
+        box-sizing: border-box;
+        max-width: 100%;
+        padding: .4rem;
+        font: inherit;
+    }
+
+    .gallery input[type="submit"] {
+        border: 0;
+        border-radius: 5px;
+        background: #702e42;
+        color: white;
+        cursor: pointer;
+    }
+
+    @media (max-width: 650px) {
+        .gallery-grid { grid-template-columns: 1fr;}
+    }
+    </style>
+
+
+<main class = "gallery">
+    <header class = "gallery-header">
+        <h1>Art To Collections</h1>
+
+        <%= form_with url: root_path, method: :get, data: { turbo: false } do %>
+            <%= label_tag :painting, "Paintings" %>
+            <%= select_tag :painting,
+                options_for_select(
+                    @paintings.map { |painting| [painting.title, painting.id]} + [["+ Add new...", "new"]],
+                    @adding ? "new" : @painting&.id) %>
+            <%= submit_tag "Open" %>
+        <% end %>
+    </header>
+
+    <% if notice.present? %>
+        <p role = "status"><%= notice %></p>
+    <% end %>
+
+    <% if @adding %>
+        <%= form_with model: @painting, url: create_article_path, method: :post, data: { turbo: false } do |form| %>
+            <% if @painting.errors.any? %>
+                <div role = "alert">
+                    <ul>
+                        <% @painting.errors.full_messages.each do |message| %>
+                            <li><%= message %></li>
+                        <% end %>
+                    </ul>
+                </div>
+            <% end %>
+            <div class = "gallery-grid">
+                <section class = "gallery-box">
+                    <h2>New painting</h2>
+
+                    <% fields.each do |attribute, label| %>
+                        <p>
+                            <%= form.label attribute, label %>
+
+                            <% if attribute == :year_created %>
+                                <%= form.number_field attribute, step: 1 %>
+                            <% else %>
+                                <%= form.text_field attribute,
+                                    required: [:title, :artist].include?(attribute) %>
+                            <% end %>
+                        </p>
+                    <%end%>
+                </section>
+       
+    <section class = "gallery-box">
+        <h2>Collections</h2>
+
+        <p>
+            <%= label_tag :collection_id, "Choose an existing collection" %>
+            <%= select_tag :collection_id, options_from_collection_for_select(@all_collections, :id, :name, params[:collection_id]),
+                include_blank: "Choose a collection" %>
+        </p>
+
+        <p>
+            <%= label_tag :new_collection_name, "Or create a new collection" %>
+            <%= text_field_tag :new_collection_name, params[:new_collection_name], placeholder: "New collection name" %>
+        </p>
+    
+        <p>
+            If you enter a new name, the painting goes into that collection instead of the selected one.
+        </p>
+    </section>
+    
+    </div>
+
+    <p>
+        <%= form.submit "Save painting" %>
+        <%= link_to "Cancel", root_path %>
+    </p>
+
+    <% end %>
+    <% elsif @painting %>
+        <div class = "gallery-grid">
+            <section class = "gallery-box">
+                <h2><%= @painting.title %></h2>
+
+                <% if @image_path %>
+                    <%= image_tag @image_path, alt: @painting.title %>
+                <% end %>
+
+                <% fields.each do |attribute, label| %>
+                    <% next if attribute == :title %>
+
+                    <p>
+                        <strong><%= label %>:</strong>
+                        <%= @painting.public_send(attribute) %>
+                    </p>
+                <% end %>
+            </section>
+
+            <section class = "gallery-box">
+                <h2>Collections</h2>
+
+                <% if @collections.empty? %>
+                    <p>This painting has no collections yet.</p>
+                <% end %>
+
+                <% @collections.each do |collection| %>
+                    <h3><%= collection.name %></h3>
+
+                    <% other_paintings = collection.paintings.reject do |painting|
+                        painting.id == @painting.id
+                       end %>
+                    
+                    <% if other_paintings.empty? %>
+                       <p>No other paintings in this collection.</p>
+                    <% else %>
+                       <ul>
+                        <% other_paintings.sort_by(&:title).each do |painting| %>
+                            <li>
+                                <%= link_to painting.title,
+                                    root_path(painting: painting.id) %>
+                            </li>
+                        <% end %>
+                    </ul>
+                <% end %>
+            <% end %>
+        </section>
+    </div>
+
+    <% else %>
+        <p>No paintings have been added yet. Choose "Add new..." above.</p>
+    <% end %>
+</main>

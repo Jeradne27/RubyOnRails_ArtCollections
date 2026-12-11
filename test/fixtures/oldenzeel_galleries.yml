@@ -1,0 +1,15 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  artTitle: MyString
+  dateCreated: 1
+  locationCreated: MyString
+  lastCollection: MyString
+  medium: MyString
+
+two:
+  artTitle: MyString
+  dateCreated: 1
+  locationCreated: MyString
+  lastCollection: MyString
+  medium: MyString
